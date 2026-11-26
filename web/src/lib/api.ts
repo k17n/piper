@@ -8,6 +8,7 @@ export type Stage =
   | "accepted"
   | "rejected"
   | "withdrawn"
+  | "paused"
   | "ghosted";
 
 export type Source = "linkedin" | "ats" | "recruiter" | "direct" | "referral" | "other";

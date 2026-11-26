@@ -14,7 +14,8 @@ from .db import Application, Email, Event, ReviewItem, get_engine, get_state, se
 from .llm import ExtractionError, Extractor, get_extractor
 from .llm.prompt import PROMPT_VERSION
 from .prefilter import RULES_VERSION, should_process
-from .resolver import ambiguous_applications, apply_event, mentions_shortlisted, mentions_viewed
+from .resolver import (ambiguous_applications, apply_event, mentions_paused, mentions_shortlisted,
+                       mentions_viewed)
 from .schema import RawEmail, Stage
 from .templates import is_linkedin_confirmation, known_template
 
@@ -103,9 +104,14 @@ def process_email(
                 event = None
         if event is not None and outreach and event.is_job_related:
             event.stage, event.source = Stage.applied, event.source or "direct"
+        unclear_pause = False
         if event is not None and event.is_job_related:
             text = f"{raw.subject}\n\n{raw.body}"
-            if event.stage == Stage.viewed and not mentions_viewed(text):
+            paused = mentions_paused(text)
+            unclear_pause = event.stage == Stage.paused and not paused
+            if paused and not outreach and event.stage not in (Stage.offer, Stage.accepted):
+                event.stage = Stage.paused
+            elif event.stage == Stage.viewed and not mentions_viewed(text):
                 event.stage = Stage.applied  # "we received your application" is a confirmation, not a view
             elif event.stage == Stage.shortlisted and not mentions_shortlisted(text):
                 event.stage = Stage.applied  # "if you are shortlisted" is only a possibility
@@ -120,6 +126,8 @@ def process_email(
                     email.llm_status = "not_job"
             elif event.confidence < MIN_CONFIDENCE:
                 _review(session, email, raw, "Low confidence", extracted)
+            elif unclear_pause:
+                _review(session, email, raw, "Not sure hiring is paused", extracted)
             elif not event.company or not event.stage:
                 _review(session, email, raw, "Couldn't tell the company or stage", extracted)
             elif options := ambiguous_applications(session, event.company, event.role, event.stage.value):

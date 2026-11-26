@@ -18,7 +18,7 @@ SOURCE_LABELS = {
 
 
 def stage_label(stage: str) -> str:
-    return stage.capitalize()
+    return "Hiring paused" if stage == Stage.paused else stage.capitalize()
 
 
 def path_for(row: AppRow) -> list[str]:
@@ -40,11 +40,12 @@ def path_for(row: AppRow) -> list[str]:
 def build_sankey(rows: list[AppRow]) -> dict:
     link_ids: dict[tuple[str, str], list[int]] = defaultdict(list)
     node_kind: dict[str, str] = {}
+    kinds = {stage_label(s.value): s.value for s in Stage}
     for row in rows:
         path = path_for(row)
         node_kind.setdefault(path[0], "source")
         for name in path[1:]:
-            node_kind.setdefault(name, name.lower())
+            node_kind.setdefault(name, kinds[name])
         for a, b in zip(path, path[1:]):
             link_ids[(a, b)].append(row.app.id)
 

@@ -20,6 +20,7 @@ class Stage(StrEnum):
     accepted = "accepted"
     rejected = "rejected"
     withdrawn = "withdrawn"
+    paused = "paused"  # hiring paused: they replied, and it may resume
     ghosted = "ghosted"
 
 
@@ -33,7 +34,9 @@ PROGRESS: list[Stage] = [
     Stage.accepted,
 ]
 RANK: dict[Stage, int] = {s: i for i, s in enumerate(PROGRESS)}
-TERMINAL: set[Stage] = {Stage.rejected, Stage.withdrawn, Stage.ghosted, Stage.accepted}
+TERMINAL: set[Stage] = {Stage.rejected, Stage.withdrawn, Stage.paused, Stage.ghosted, Stage.accepted}
+# a later one of these means paused hiring has started again (a confirmation or a view does not)
+RESUMES: set[Stage] = {Stage.shortlisted, Stage.assessment, Stage.interview, Stage.offer, Stage.accepted}
 
 Source = Literal["linkedin", "ats", "recruiter", "direct", "referral", "other"]
 SOURCES: tuple[str, ...] = get_args(Source)

@@ -48,7 +48,7 @@ how those choices relate to responses.
 |---|---|
 | **Applied date** | `applications.first_seen` — the date shown in the Applications table's *Applied* column. For emailed applications it is the first email; for manual ones, the date entered. Bucketed in the user's **local** time zone |
 | **Application** | One row in `applications`, after the shared filters are applied (the date range filters on Applied date, as everywhere else) |
-| **Responded** | Reached `shortlisted`, `assessment`, `interview`, `offer`, `accepted` or `rejected` (same as `RESPONSE_STAGES` in `stats.py`) |
+| **Responded** | Reached `shortlisted`, `assessment`, `interview`, `offer`, `accepted`, `rejected` or `paused` (same as `RESPONSE_STAGES` in `stats.py`) |
 | **Interviewed** | Reached `interview`, `offer` or `accepted` |
 | **Active day** | A day with at least one application |
 | **Streak** | Consecutive days, ending today (or yesterday, so an unfinished day does not break it), with at least one application |
@@ -125,7 +125,7 @@ Each bar or list row is clickable and opens the side panel with those applicatio
 - **Open applications by age:** applications that are not terminal, grouped by days since their last
   event (0–7, 8–14, 15–21, 22+). Anything older than `GHOST_DAYS` is already shown as ghosted, so the
   last bucket is the set about to tip over.
-- **Outcome split:** share of applications that are active, rejected, ghosted, withdrawn, accepted.
+- **Outcome split:** share of applications that are active, rejected, hiring paused, ghosted, withdrawn, accepted.
 
 ### 6.7 Empty and low-data states
 
@@ -236,7 +236,7 @@ Response shape:
 ```
 
 Series are zero-filled by the server. Rates are 0–1 floats rounded to 4 places, matching `/api/stats`.
-`tz_offset` is minutes **ahead of** UTC (UTC+2 is `120`). `outcomes` keys: active, rejected, ghosted,
+`tz_offset` is minutes **ahead of** UTC (UTC+2 is `120`). `outcomes` keys: active, rejected, paused, ghosted,
 withdrawn, accepted. `daily` is always per day (it feeds the heatmap) whatever `granularity` is.
 
 ### 7.2 Frontend

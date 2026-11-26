@@ -7,7 +7,7 @@ from statistics import median
 
 from .filters import AppRow
 
-RESPONSE_STAGES = {"shortlisted", "assessment", "interview", "offer", "accepted", "rejected"}
+RESPONSE_STAGES = {"shortlisted", "assessment", "interview", "offer", "accepted", "rejected", "paused"}
 INTERVIEW_STAGES = {"interview", "offer", "accepted"}
 OFFER_STAGES = {"offer", "accepted"}
 

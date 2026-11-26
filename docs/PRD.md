@@ -56,8 +56,8 @@ Assumed setup skill: can follow a README to install the app and create a Google 
 |---|---|
 | **Event** | One email interpreted as a step for an application (e.g. "interview on 3 Sep"). |
 | **Application** | One company + role the user is pursuing, built from its events. |
-| **Stage** | `applied`, `viewed`, `shortlisted`, `assessment`, `interview`, `offer`, `accepted`, `rejected`, `withdrawn`, `ghosted`. |
-| **Terminal stage** | `rejected`, `withdrawn`, `accepted` (and `ghosted`, which is derived). |
+| **Stage** | `applied`, `viewed`, `shortlisted`, `assessment`, `interview`, `offer`, `accepted`, `rejected`, `withdrawn`, `paused` (shown as “Hiring paused”), `ghosted`. |
+| **Terminal stage** | `rejected`, `withdrawn`, `paused`, `accepted` (and `ghosted`, which is derived). |
 | **Source** | `linkedin`, `ats`, `recruiter`, `direct`, `referral`, `other`. |
 | **Role type** | `design`, `product`, `vc`, `other`. |
 | **Review item** | An email the model was unsure about, shown to the user for a decision. |
@@ -156,6 +156,8 @@ company stay separate; senior and non-senior roles stay separate.
 - **Current stage:** the highest progress stage reached (`applied < viewed < shortlisted < assessment < interview <
   offer < accepted`); a terminal stage wins if it came at or after that point. A later progress event
   revives an application after a rejection.
+- **Hiring paused:** a later shortlist, assessment, interview or offer lifts the pause; a confirmation
+  or a view does not. It never turns into `ghosted`.
 - **Manual override:** setting a stage by hand fixes it until the user clears the override.
 - **Ghosting:** computed at query time, never stored. An application is shown as `ghosted` when it is
   not in a terminal stage, has no manual override, and its last event is older than `GHOST_DAYS`

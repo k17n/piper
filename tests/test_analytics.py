@@ -230,7 +230,7 @@ def test_open_by_age_and_outcomes():
     out = run(rows, start=date(2026, 10, 1))
     assert {b["key"]: b["count"] for b in out["open_by_age"]} == {"0-7d": 1, "8-14d": 0, "15-21d": 1, "22d+": 0}
     assert {o["key"]: o["count"] for o in out["outcomes"]} == {
-        "active": 2, "rejected": 1, "ghosted": 1, "withdrawn": 1, "accepted": 0}
+        "active": 2, "rejected": 1, "paused": 0, "ghosted": 1, "withdrawn": 1, "accepted": 0}
 
 
 def test_empty_input_has_every_key():

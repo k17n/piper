@@ -21,7 +21,7 @@ cover letters and messages and helps you apply, all without your data leaving yo
   own direct conversations with founders and hiring managers, including calendar invites and bookings.
   Job alerts, newsletters and promotions are filtered out.
 - **Understands each email with a local AI model.** A model running in [Ollama](https://ollama.com)
-  works out the company, role and stage (applied, viewed, shortlisted, assessment, interview, offer, rejected…)
+  works out the company, role and stage (applied, viewed, shortlisted, assessment, interview, offer, rejected, hiring paused…)
   and merges everything into one record per application. Back-to-back applications confirmed by
   identical emails stay separate. Emails it isn't sure about, or updates that don't say which of
   several open applications they belong to, go to a review queue instead of being guessed.

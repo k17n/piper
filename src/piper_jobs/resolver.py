@@ -246,6 +246,13 @@ _SHORTLISTED = (
     re.compile(rf"\b{_DOCUMENT}\b[^.!?]{{0,80}}?\b(?:was|is|has been|have been|got) short-?listed\b", re.I),
     re.compile(r"\b(?:we|i)(?:'ve| have)? short-?listed (?:you\b|your\b)", re.I),
 )
+_HIRING = r"(?:hiring|recruitment|recruiting|position|role|opening|vacancy|requisition|search)"
+_PAUSED = (
+    re.compile(rf"\b{_HIRING}\b[^.!?]{{0,80}}?\b(?:is|are|was|has been|have been|got)"
+               r"(?: (?:currently|temporarily|now|been))* (?:paused|(?:put )?on hold)\b", re.I),
+    re.compile(rf"\b(?:paused|pausing|decided to pause) (?:\w+ ){{0,2}}?{_HIRING}\b", re.I),
+    re.compile(rf"\b(?:put|putting) (?:\w+ ){{0,3}}?{_HIRING} on hold\b", re.I),
+)
 # "if / once / will ..." makes it a possibility, "not" the opposite
 _UNSURE = re.compile(r"\b(?:if|once|when|whether|until|unless|should|will|not|never)\b|n't\b", re.I)
 
@@ -269,6 +276,11 @@ def mentions_viewed(text: str) -> bool:
 def mentions_shortlisted(text: str) -> bool:
     """Does the email say you have been shortlisted? "If you are shortlisted" does not count."""
     return _states(_SHORTLISTED, text)
+
+
+def mentions_paused(text: str) -> bool:
+    """Does the email say hiring for the role is paused or on hold? A paused contract or plan does not count."""
+    return _states(_PAUSED, text)
 
 
 def _relabel(session: Session, old: str, new: str, applies: Callable[[str], bool]) -> int:
@@ -303,6 +315,12 @@ def fix_unfounded_viewed(session: Session) -> int:
 def fix_missed_shortlisted(session: Session) -> int:
     """One-time repair: before there was a `shortlisted` stage, those emails were stored as applied."""
     return _relabel(session, "applied", "shortlisted", mentions_shortlisted)
+
+
+def fix_missed_paused(session: Session) -> int:
+    """One-time repair: before there was a `paused` stage, those emails were stored as something else."""
+    return sum(_relabel(session, old, "paused", mentions_paused)
+               for old in ("applied", "viewed", "shortlisted", "assessment", "interview", "rejected"))
 
 
 def merge_orphan_updates(session: Session) -> int:

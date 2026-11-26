@@ -15,7 +15,7 @@ from .stats import INTERVIEW_STAGES, OFFER_STAGES, RESPONSE_STAGES, _rate, first
 HEATMAP_DAYS = 364  # 52 weeks
 TOP_N = 8
 OPEN_STAGES = {"applied", "viewed", "shortlisted", "assessment", "interview", "offer"}
-OUTCOME_KEYS = ["active", "rejected", "ghosted", "withdrawn", "accepted"]
+OUTCOME_KEYS = ["active", "rejected", "paused", "ghosted", "withdrawn", "accepted"]
 RESPONSE_BUCKETS = [("<=2d", 2), ("3-7d", 7), ("8-14d", 14), ("15-30d", 30), (">30d", None)]
 AGE_BUCKETS = [("0-7d", 7), ("8-14d", 14), ("15-21d", 21), ("22d+", None)]
 

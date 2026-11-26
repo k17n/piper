@@ -10,6 +10,7 @@ export const STAGES: Stage[] = [
   "accepted",
   "rejected",
   "withdrawn",
+  "paused",
   "ghosted",
 ];
 
@@ -32,7 +33,7 @@ export const CATEGORIES: { value: Category; label: string }[] = [
 export const categoryLabel = (c: string) => CATEGORIES.find((x) => x.value === c)?.label ?? c;
 
 export const sourceLabel = (s: string) => SOURCES.find((x) => x.value === s)?.label ?? s;
-export const stageLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const stageLabel = (s: string) => (s === "paused" ? "Hiring paused" : s.charAt(0).toUpperCase() + s.slice(1));
 
 // Progress stages: one indigo ramp, light→dark as the funnel advances.
 // Outcomes: reserved status colors (always shown with a text label). Neutral grays otherwise.
@@ -46,6 +47,7 @@ const STAGE_COLOR: Record<Stage, string> = {
   accepted: "#30a46c",
   rejected: "#e5484d",
   withdrawn: "#8b8b94",
+  paused: "#d97706",
   ghosted: "#5f5f68",
 };
 export const SOURCE_COLOR = "#8b8b94";

@@ -7,7 +7,7 @@ import json
 from ..schema import RawEmail
 
 # Bump when the prompt changes meaningfully: the next sync re-checks emails it now reads differently.
-PROMPT_VERSION = 3
+PROMPT_VERSION = 4
 
 SYSTEM_PROMPT = """You extract job-application updates from the candidate's emails. Reply with JSON only.
 
@@ -28,6 +28,7 @@ Fields:
   accepted   - the candidate accepted an offer
   rejected   - the company declined ("unfortunately", "not moving forward")
   withdrawn  - the candidate withdrew
+  paused     - the company says hiring for the role is paused or on hold, without declining the candidate. Pausing contract work already under way is not this
   Use null if is_job_related is false.
 - source: linkedin (LinkedIn emails), ats (Greenhouse/Lever/Workday/etc.), recruiter (an agency recruiter reaching out), direct (the company's own people or mail, and the candidate's own outreach), referral (someone referred the candidate), other.
 - confidence: 0-1, how sure you are about is_job_related, company AND stage together. Use a low value when unsure."""
@@ -64,6 +65,14 @@ FEW_SHOTS: list[tuple[dict[str, str], dict]] = [
             "body": "Hi Alex, good news: you have been shortlisted for the Data Analyst role. Our team will be in touch about next steps.",
         },
         {"is_job_related": True, "company": "Initech", "role": "Data Analyst", "stage": "shortlisted", "source": "direct", "confidence": 0.93},
+    ),
+    (
+        {
+            "from": "Priya Nair <priya@hooli.com>",
+            "subject": "Re: Product Manager role",
+            "body": "Hi Alex, thank you for your time so far. Hiring for this position is currently paused. We will reach out if it reopens.",
+        },
+        {"is_job_related": True, "company": "Hooli", "role": "Product Manager", "stage": "paused", "source": "direct", "confidence": 0.92},
     ),
     (
         {
