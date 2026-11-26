@@ -7,7 +7,7 @@ import json
 from ..schema import RawEmail
 
 # Bump when the prompt changes meaningfully: the next sync re-checks emails it now reads differently.
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 
 SYSTEM_PROMPT = """You extract job-application updates from the candidate's emails. Reply with JSON only.
 
@@ -21,6 +21,7 @@ Fields:
 - stage: one of
   applied    - application submitted / received confirmation, including "we will review your application", and the candidate's own outreach to a company about a role
   viewed     - ONLY when the email says the employer already viewed it (e.g. LinkedIn "was viewed by")
+  shortlisted - the email says the candidate HAS been shortlisted, but no test or call is arranged or offered yet. "If you are shortlisted we will contact you" is applied. An invitation to a test is assessment; to book or attend a call is interview
   assessment - online test, take-home assignment, case study, design challenge
   interview  - any call or meeting with the company: interview invites, scheduling, calendar invitations, "next steps" conversations, follow-ups after a call
   offer      - an offer is extended
@@ -55,6 +56,14 @@ FEW_SHOTS: list[tuple[dict[str, str], dict]] = [
             "body": "Congratulations, you have been invited to complete a HackerRank coding assessment for the Platform Engineer position at Globex Corporation within 5 days.",
         },
         {"is_job_related": True, "company": "Globex", "role": "Platform Engineer", "stage": "assessment", "source": "ats", "confidence": 0.94},
+    ),
+    (
+        {
+            "from": "Initech Careers <careers@initech.com>",
+            "subject": "Your application for Data Analyst",
+            "body": "Hi Alex, good news: you have been shortlisted for the Data Analyst role. Our team will be in touch about next steps.",
+        },
+        {"is_job_related": True, "company": "Initech", "role": "Data Analyst", "stage": "shortlisted", "source": "direct", "confidence": 0.93},
     ),
     (
         {

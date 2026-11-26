@@ -56,7 +56,7 @@ Assumed setup skill: can follow a README to install the app and create a Google 
 |---|---|
 | **Event** | One email interpreted as a step for an application (e.g. "interview on 3 Sep"). |
 | **Application** | One company + role the user is pursuing, built from its events. |
-| **Stage** | `applied`, `viewed`, `assessment`, `interview`, `offer`, `accepted`, `rejected`, `withdrawn`, `ghosted`. |
+| **Stage** | `applied`, `viewed`, `shortlisted`, `assessment`, `interview`, `offer`, `accepted`, `rejected`, `withdrawn`, `ghosted`. |
 | **Terminal stage** | `rejected`, `withdrawn`, `accepted` (and `ghosted`, which is derived). |
 | **Source** | `linkedin`, `ats`, `recruiter`, `direct`, `referral`, `other`. |
 | **Role type** | `design`, `product`, `vc`, `other`. |
@@ -153,7 +153,7 @@ company stay separate; senior and non-senior roles stay separate.
 
 ### 6.5 Stages and ghosting ✅
 
-- **Current stage:** the highest progress stage reached (`applied < viewed < assessment < interview <
+- **Current stage:** the highest progress stage reached (`applied < viewed < shortlisted < assessment < interview <
   offer < accepted`); a terminal stage wins if it came at or after that point. A later progress event
   revives an application after a rejection.
 - **Manual override:** setting a stage by hand fixes it until the user clears the override.

@@ -3,6 +3,7 @@ import type { Category, Source, Stage } from "./api";
 export const STAGES: Stage[] = [
   "applied",
   "viewed",
+  "shortlisted",
   "assessment",
   "interview",
   "offer",
@@ -38,6 +39,7 @@ export const stageLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const STAGE_COLOR: Record<Stage, string> = {
   applied: "#a5b4fc",
   viewed: "#8e9cf8",
+  shortlisted: "#818ef6",
   assessment: "#7480f3",
   interview: "#6366f1",
   offer: "#4f46e5",

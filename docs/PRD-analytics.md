@@ -48,7 +48,7 @@ how those choices relate to responses.
 |---|---|
 | **Applied date** | `applications.first_seen` — the date shown in the Applications table's *Applied* column. For emailed applications it is the first email; for manual ones, the date entered. Bucketed in the user's **local** time zone |
 | **Application** | One row in `applications`, after the shared filters are applied (the date range filters on Applied date, as everywhere else) |
-| **Responded** | Reached `assessment`, `interview`, `offer`, `accepted` or `rejected` (same as `RESPONSE_STAGES` in `stats.py`) |
+| **Responded** | Reached `shortlisted`, `assessment`, `interview`, `offer`, `accepted` or `rejected` (same as `RESPONSE_STAGES` in `stats.py`) |
 | **Interviewed** | Reached `interview`, `offer` or `accepted` |
 | **Active day** | A day with at least one application |
 | **Streak** | Consecutive days, ending today (or yesterday, so an unfinished day does not break it), with at least one application |

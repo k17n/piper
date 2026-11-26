@@ -14,7 +14,7 @@ from .db import Application, Email, Event, ReviewItem, get_engine, get_state, se
 from .llm import ExtractionError, Extractor, get_extractor
 from .llm.prompt import PROMPT_VERSION
 from .prefilter import RULES_VERSION, should_process
-from .resolver import ambiguous_applications, apply_event, mentions_viewed
+from .resolver import ambiguous_applications, apply_event, mentions_shortlisted, mentions_viewed
 from .schema import RawEmail, Stage
 from .templates import is_linkedin_confirmation, known_template
 
@@ -103,8 +103,14 @@ def process_email(
                 event = None
         if event is not None and outreach and event.is_job_related:
             event.stage, event.source = Stage.applied, event.source or "direct"
-        if event is not None and event.is_job_related and event.stage == Stage.viewed and not mentions_viewed(f"{raw.subject}\n{raw.body}"):
-            event.stage = Stage.applied  # "we received your application" is a confirmation, not a view
+        if event is not None and event.is_job_related:
+            text = f"{raw.subject}\n\n{raw.body}"
+            if event.stage == Stage.viewed and not mentions_viewed(text):
+                event.stage = Stage.applied  # "we received your application" is a confirmation, not a view
+            elif event.stage == Stage.shortlisted and not mentions_shortlisted(text):
+                event.stage = Stage.applied  # "if you are shortlisted" is only a possibility
+            elif event.stage == Stage.applied and not outreach and mentions_shortlisted(text):
+                event.stage = Stage.shortlisted
         if event is not None:
             extracted = event.model_dump(mode="json")
             if not event.is_job_related:

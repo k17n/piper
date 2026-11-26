@@ -10,7 +10,7 @@ Piper is a private job-search assistant that runs entirely on your own computer.
 job emails, keeps track of every application, and is growing into an assistant that also writes your
 cover letters and messages and helps you apply, all without your data leaving your machine.
 
-![The P.I.P.E.R. dashboard: KPI cards and the application funnel, flowing from source (LinkedIn, company sites, direct, recruiters) through applied, viewed, assessment and interview to offer, accepted, rejected or ghosted](assets/dashboard.png)
+![The P.I.P.E.R. dashboard: KPI cards and the application funnel, flowing from source (LinkedIn, company sites, direct, recruiters) through applied, viewed, shortlisted, assessment and interview to offer, accepted, rejected or ghosted](assets/dashboard.png)
 
 <sub>The dashboard with sample data (`piper seed`). Click any flow or stage to see the applications behind it.</sub>
 
@@ -21,7 +21,7 @@ cover letters and messages and helps you apply, all without your data leaving yo
   own direct conversations with founders and hiring managers, including calendar invites and bookings.
   Job alerts, newsletters and promotions are filtered out.
 - **Understands each email with a local AI model.** A model running in [Ollama](https://ollama.com)
-  works out the company, role and stage (applied, viewed, assessment, interview, offer, rejected…)
+  works out the company, role and stage (applied, viewed, shortlisted, assessment, interview, offer, rejected…)
   and merges everything into one record per application. Back-to-back applications confirmed by
   identical emails stay separate. Emails it isn't sure about, or updates that don't say which of
   several open applications they belong to, go to a review queue instead of being guessed.

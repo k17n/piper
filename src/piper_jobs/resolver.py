@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from email.utils import parseaddr
 
@@ -234,25 +235,52 @@ def recompute_all_categories(session: Session) -> None:
     session.commit()
 
 
-_VIEWED = re.compile(r"\b(viewed|seen|looked at|opened)\b", re.I)
+_DOCUMENT = r"(?:application|resume|résumé|cv|profile|portfolio|candidature|candidacy)"
+_SEEN = r"(?:viewed|seen|opened|looked at)"
+_VIEWED = (
+    re.compile(rf"\b{_DOCUMENT}\b[^.!?]{{0,80}}?\b(?:was|has been|have been|got) {_SEEN}\b", re.I),
+    re.compile(rf"\b{_SEEN} your {_DOCUMENT}\b", re.I),
+)
+_SHORTLISTED = (
+    re.compile(r"\byou(?:'ve| have|'re| are| were)(?: been)? short-?listed\b", re.I),
+    re.compile(rf"\b{_DOCUMENT}\b[^.!?]{{0,80}}?\b(?:was|is|has been|have been|got) short-?listed\b", re.I),
+    re.compile(r"\b(?:we|i)(?:'ve| have)? short-?listed (?:you\b|your\b)", re.I),
+)
+# "if / once / will ..." makes it a possibility, "not" the opposite
+_UNSURE = re.compile(r"\b(?:if|once|when|whether|until|unless|should|will|not|never)\b|n't\b", re.I)
+
+
+def _states(patterns: tuple[re.Pattern, ...], text: str) -> bool:
+    """Does the text state this as something that has happened? Judged clause by clause."""
+    for clause in re.split(r"[.!?;,:]|\n\s*\n", text.replace("\u2019", "'")):
+        clause = " ".join(clause.split())
+        for pattern in patterns:
+            match = pattern.search(clause)
+            if match and not _UNSURE.search(clause[: match.end()]):
+                return True
+    return False
 
 
 def mentions_viewed(text: str) -> bool:
     """Does the email say the employer looked at the application? Only then is it a `viewed` stage."""
-    return bool(_VIEWED.search(text))
+    return _states(_VIEWED, text)
 
 
-def fix_unfounded_viewed(session: Session) -> int:
-    """One-time repair: the model sometimes labelled "we received your application" as `viewed`,
-    which put a Viewed step in the sankey. Relabel such events (judged by the stored snippet) as applied."""
+def mentions_shortlisted(text: str) -> bool:
+    """Does the email say you have been shortlisted? "If you are shortlisted" does not count."""
+    return _states(_SHORTLISTED, text)
+
+
+def _relabel(session: Session, old: str, new: str, applies: Callable[[str], bool]) -> int:
+    """Change the stage of stored email events whose subject and snippet satisfy `applies`."""
     fixed, touched = 0, {}
     rows = session.exec(
-        select(Event, Email).join(Email, Email.id == Event.email_id).where(Event.stage == "viewed")
+        select(Event, Email).join(Email, Email.id == Event.email_id).where(Event.stage == old)
     ).all()
     for event, email in rows:
-        if mentions_viewed(f"{email.subject}\n{email.snippet}"):
+        if not applies(f"{email.subject}\n\n{email.snippet}"):
             continue
-        event.stage = "applied"
+        event.stage = new
         session.add(event)
         touched[event.application_id] = True
         fixed += 1
@@ -264,6 +292,17 @@ def fix_unfounded_viewed(session: Session) -> int:
             session.add(app)
     session.commit()
     return fixed
+
+
+def fix_unfounded_viewed(session: Session) -> int:
+    """One-time repair: confirmations ("we received your application", "it will soon be looked at")
+    were labelled `viewed`, which put a Viewed step in the sankey. Relabel them as applied."""
+    return _relabel(session, "viewed", "applied", lambda text: not mentions_viewed(text))
+
+
+def fix_missed_shortlisted(session: Session) -> int:
+    """One-time repair: before there was a `shortlisted` stage, those emails were stored as applied."""
+    return _relabel(session, "applied", "shortlisted", mentions_shortlisted)
 
 
 def merge_orphan_updates(session: Session) -> int:

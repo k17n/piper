@@ -24,7 +24,7 @@ from .job_page import JobPageError, normalize_url, read_job_page
 from .filters import AppRow, Filters, RangeKey, load_rows
 from .pipeline import SyncRunner
 from .resolver import (apply_event, normalize_role, recompute_all_categories, recompute_category,
-                       fix_unfounded_viewed, merge_orphan_updates, recompute_stage, split_merged_confirmations)
+                       fix_missed_shortlisted, fix_unfounded_viewed, merge_orphan_updates, recompute_stage, split_merged_confirmations)
 from .sankey import build_sankey
 from .schema import Source, Stage
 from .stats import compute_insights, compute_stats
@@ -176,9 +176,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             merge_orphan_updates(session)
             set_state(session, "merge_orphan_updates_v1", utcnow().isoformat())
             session.commit()
-        if not get_state(session, "fix_unfounded_viewed_v1"):  # one-time repair, see resolver
+        if not get_state(session, "fix_unfounded_viewed_v2"):  # one-time repair, see resolver
             fix_unfounded_viewed(session)
-            set_state(session, "fix_unfounded_viewed_v1", utcnow().isoformat())
+            set_state(session, "fix_unfounded_viewed_v2", utcnow().isoformat())
+            session.commit()
+        if not get_state(session, "fix_missed_shortlisted_v1"):  # one-time repair, see resolver
+            fix_missed_shortlisted(session)
+            set_state(session, "fix_missed_shortlisted_v1", utcnow().isoformat())
             session.commit()
 
     app = FastAPI(title="P.I.P.E.R.", version="0.1.0")

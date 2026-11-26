@@ -1,6 +1,7 @@
 export type Stage =
   | "applied"
   | "viewed"
+  | "shortlisted"
   | "assessment"
   | "interview"
   | "offer"

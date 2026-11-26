@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 class Stage(StrEnum):
     applied = "applied"
     viewed = "viewed"
+    shortlisted = "shortlisted"
     assessment = "assessment"
     interview = "interview"
     offer = "offer"
@@ -25,6 +26,7 @@ class Stage(StrEnum):
 PROGRESS: list[Stage] = [
     Stage.applied,
     Stage.viewed,
+    Stage.shortlisted,
     Stage.assessment,
     Stage.interview,
     Stage.offer,

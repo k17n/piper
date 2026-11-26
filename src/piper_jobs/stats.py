@@ -7,7 +7,7 @@ from statistics import median
 
 from .filters import AppRow
 
-RESPONSE_STAGES = {"assessment", "interview", "offer", "accepted", "rejected"}
+RESPONSE_STAGES = {"shortlisted", "assessment", "interview", "offer", "accepted", "rejected"}
 INTERVIEW_STAGES = {"interview", "offer", "accepted"}
 OFFER_STAGES = {"offer", "accepted"}
 
@@ -32,7 +32,7 @@ def compute_stats(rows: list[AppRow]) -> dict:
     by_stage = Counter(r.stage for r in rows)
     return {
         "total": total,
-        "active": sum(by_stage[s] for s in ("applied", "viewed", "assessment", "interview", "offer")),
+        "active": sum(by_stage[s] for s in ("applied", "viewed", "shortlisted", "assessment", "interview", "offer")),
         "response_rate": _rate(responded, total),
         "interview_rate": _rate(interviews, total),
         "offer_rate": _rate(offers, total),
