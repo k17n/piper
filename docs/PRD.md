@@ -163,6 +163,11 @@ company stay separate; senior and non-senior roles stay separate.
   not in a terminal stage, has no manual override, and its last event is older than `GHOST_DAYS`
   (default 30). A later email reverses it automatically.
 
+**Merging duplicates.** From an application, **Merge with…** moves another application's emails and
+updates into it (same company listed first), after a preview of the combined timeline and status. A
+stage set by hand on the kept application stays. **Unmerge** restores both, latest merge first; emails
+and edits that came after the merge stay with the kept application.
+
 ### 6.6 Role types ✅
 
 - Each application is classified as **Design**, **Product**, **VC** or **Other** from, in order: the

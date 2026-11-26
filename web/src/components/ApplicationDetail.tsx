@@ -4,6 +4,7 @@ import { ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { api, type Application, type Stage } from "../lib/api";
 import { STAGES, sourceLabel, stageColor, stageLabel } from "../lib/stages";
 import { today } from "./AddApplication";
+import { Merge } from "./Merge";
 import { Button, EmailText, StageBadge, cx, fmtDate } from "./ui";
 
 function senderName(from: string) {
@@ -335,7 +336,14 @@ export function ApplicationDetail({ app: initial, onClose }: { app: Application;
             ))}
           </ol>
           <LogUpdate app={app} onLogged={setApp} />
-          {app.notes && <p className="mb-5 rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink-2">{app.notes}</p>}
+          <Merge
+            app={app}
+            onChanged={(a) => {
+              setApp(a);
+              setEmailId(a.events.filter((e) => e.email_id).at(-1)?.email_id ?? null);
+            }}
+          />
+          {app.notes && <p className="mb-5 whitespace-pre-line rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink-2">{app.notes}</p>}
 
           <h3 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted">Conversation</h3>
           {emailId ? (

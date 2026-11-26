@@ -189,6 +189,13 @@ export interface AppEvent {
   note: string;
 }
 
+export interface MergeRecord {
+  id: number;
+  company: string;
+  role: string;
+  merged_at: string;
+}
+
 export interface JobLinkDetails {
   url: string;
   company: string;
@@ -332,6 +339,16 @@ export const api = {
   logUpdate: (id: number, body: { stage: Stage; occurred_on: string; note?: string }) =>
     http<Application>(`/api/applications/${id}/events`, { method: "POST", body: json(body) }),
   deleteApplication: (id: number) => http<void>(`/api/applications/${id}`, { method: "DELETE" }),
+  mergePreview: (id: number, source_id: number, role?: string) => {
+    const p = new URLSearchParams({ source_id: String(source_id) });
+    if (role !== undefined) p.set("role", role);
+    return http<Application>(`/api/applications/${id}/merge-preview?${p}`);
+  },
+  merge: (id: number, body: { source_id: number; role?: string }) =>
+    http<Application>(`/api/applications/${id}/merge`, { method: "POST", body: json(body) }),
+  merges: (id: number) => http<MergeRecord[]>(`/api/applications/${id}/merges`),
+  unmerge: (id: number) =>
+    http<{ application: Application; restored: Application }>(`/api/applications/${id}/unmerge`, { method: "POST" }),
   thread: (emailId: string) => http<EmailThread>(`/api/emails/${emailId}/thread`),
   reviewQueue: () => http<ReviewItem[]>("/api/review-queue"),
   resolveReview: (id: number, body: Record<string, unknown>) =>

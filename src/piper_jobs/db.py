@@ -69,6 +69,18 @@ class ReviewItem(SQLModel, table=True):
     resolved: bool = False
 
 
+class MergeRecord(SQLModel, table=True):
+    """One application merged into another, with what is needed to undo it."""
+
+    __tablename__ = "merge_records"
+    id: int | None = Field(default=None, primary_key=True)
+    target_id: int = Field(index=True)  # negative: waiting under another record, see merge.py
+    source_company: str
+    source_role: str = ""
+    snapshot: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSON))
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+
+
 class SyncState(SQLModel, table=True):
     __tablename__ = "sync_state"
     key: str = Field(primary_key=True)

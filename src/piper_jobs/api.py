@@ -22,6 +22,7 @@ from . import gmail_client
 from .gmail_client import message_url
 from .job_page import JobPageError, normalize_url, read_job_page
 from .filters import AppRow, Filters, RangeKey, load_rows
+from .merge import forget_merges, merge, merge_records, unmerge
 from .pipeline import SyncRunner
 from .resolver import (apply_event, normalize_role, recompute_all_categories, recompute_category,
                        fix_missed_paused, fix_missed_shortlisted, fix_unfounded_viewed, merge_orphan_updates, recompute_stage, split_merged_confirmations)
@@ -74,6 +75,11 @@ class UpdateIn(BaseModel):
     stage: Stage
     occurred_on: date
     note: str = ""
+
+
+class MergeIn(BaseModel):
+    source_id: int  # the application that is merged in and disappears
+    role: str | None = None  # title to keep; None keeps this application's (or takes the other's if blank)
 
 
 class ResolveIn(BaseModel):
@@ -388,8 +394,55 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 session.add(email)
             session.delete(e)
         session.flush()
+        forget_merges(session, app_id)
         session.delete(a)
         session.commit()
+
+    # --- merging -------------------------------------------------------------
+    def find_application(session: Session, app_id: int) -> Application:
+        a = session.get(Application, app_id)
+        if not a:
+            raise HTTPException(404, "Application not found")
+        return a
+
+    def merged(session: Session, app_id: int, source_id: int, role: str | None) -> Application:
+        if app_id == source_id:
+            raise HTTPException(422, "Choose a different application to merge in")
+        target, source = find_application(session, app_id), find_application(session, source_id)
+        merge(session, target, source, role)
+        return target
+
+    @app.get("/api/applications/{app_id}/merge-preview")
+    def preview_merge(app_id: int, source_id: int, role: str | None = None,
+                      session: Session = Depends(session_dep)):
+        """What the merge would produce. Nothing is saved."""
+        result = application_response(session, merged(session, app_id, source_id, role))
+        session.rollback()
+        return result
+
+    @app.post("/api/applications/{app_id}/merge")
+    def merge_applications(app_id: int, body: MergeIn, session: Session = Depends(session_dep)):
+        target = merged(session, app_id, body.source_id, body.role)
+        session.commit()
+        session.refresh(target)
+        return application_response(session, target)
+
+    @app.get("/api/applications/{app_id}/merges")
+    def list_merges(app_id: int, session: Session = Depends(session_dep)):
+        return [{"id": r.id, "company": r.source_company, "role": r.source_role,
+                 "merged_at": r.created_at.isoformat()} for r in merge_records(session, app_id)]
+
+    @app.post("/api/applications/{app_id}/unmerge")
+    def unmerge_application(app_id: int, session: Session = Depends(session_dep)):
+        target = find_application(session, app_id)
+        restored = unmerge(session, target)
+        if restored is None:
+            raise HTTPException(409, "There is nothing to unmerge")
+        session.commit()
+        session.refresh(target)
+        session.refresh(restored)
+        return {"application": application_response(session, target),
+                "restored": application_response(session, restored)}
 
     @app.patch("/api/applications/{app_id}")
     def patch_application(app_id: int, body: ApplicationPatch, session: Session = Depends(session_dep)):
